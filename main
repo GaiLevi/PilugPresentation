@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>חוק הפילוג המורחב</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+        
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .slide {
+            width: 90%;
+            max-width: 1200px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .slide.active {
+            display: flex;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #764ba2;
+            font-size: 2.2em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .rectangle-demo {
+            margin: 30px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .rectangle {
+            position: relative;
+            border: 3px solid #333;
+            display: flex;
+            background: #f0f0f0;
+        }
+        
+        .rect-part {
+            border: 2px solid #666;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .dimension {
+            position: absolute;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .top-dim {
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .right-dim {
+            right: -80px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .formula {
+            font-size: 2em;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-right: 5px solid #667eea;
+            text-align: center;
+        }
+        
+        .example {
+            font-size: 1.8em;
+            margin: 15px 0;
+            text-align: center;
+            line-height: 1.8;
+        }
+        
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .steps {
+            font-size: 1.6em;
+            line-height: 2.2;
+            text-align: right;
+            max-width: 800px;
+        }
+        
+        .navigation {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .slide-number {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .grid-demo {
+            display: grid;
+            gap: 3px;
+            background: #333;
+            border: 3px solid #333;
+            position: relative;
+        }
+        
+        .grid-2x2 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        
+        .grid-cell {
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .color1 { background: #3498db; }
+        .color2 { background: #e74c3c; }
+        .color3 { background: #2ecc71; }
+        .color4 { background: #f39c12; }
+        
+        .equal-sign {
+            font-size: 3em;
+            color: #764ba2;
+            font-weight: bold;
+        }
+        
+        .exercise {
+            background: #fff9e6;
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #f39c12;
+            margin: 20px 0;
+        }
+        
+        .exercise-title {
+            color: #f39c12;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="content">
+                <h1>חוק הפילוג המורחב</h1>
+                <h2 style="font-size: 1.8em; color: #666;">מסע אל עולם הגיאומטריה והאלגברה</h2>
+                <div style="margin-top: 50px; text-align: center;">
+                    <p style="font-size: 1.5em; color: #764ba2;">כיתה ח׳</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: חזרה - חוק הפילוג המקוצר -->
+        <div class="slide">
+            <h2>חזרה: חוק הפילוג המקוצר</h2>
+            <div class="content">
+                <div class="rectangle-demo">
+                    <div class="rectangle" style="width: 500px; height: 200px;">
+                        <div class="dimension top-dim">x + 3</div>
+                        <div class="dimension right-dim">5</div>
+                        <div class="rect-part color1" style="width: 60%; height: 100%;">5x</div>
+                        <div class="rect-part color2" style="width: 40%; height: 100%;">15</div>
+                    </div>
+                </div>
+                <div class="formula">
+                    5(x + 3) = 5x + 15
+                </div>
+                <p class="example">
+                    שטח המלבן = אורך × רוחב<br>
+                    <span class="highlight">או</span><br>
+                    סכום שטחי שני המלבנים הקטנים
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 3: המעבר לפילוג מורחב -->
+        <div class="slide">
+            <h2>אז מה קורה כאשר גם האורך וגם הרוחב מורכבים?</h2>
+            <div class="content">
+                <div class="rectangle-demo">
+                    <div class="rectangle" style="width: 500px; height: 400px;">
+                        <div class="dimension top-dim" style="top: -40px;">x + 3</div>
+                        <div class="dimension right-dim" style="right: -90px;">x + 2</div>
+                        <div style="display: flex; flex-direction: column; width: 100%; height: 100%;">
+                            <div style="display: flex; width: 100%; height: 60%;">
+                                <div class="rect-part color1" style="width: 60%; height: 100%;">x²</div>
+                                <div class="rect-part color2" style="width: 40%; height: 100%;">3x</div>
+                            </div>
+                            <div style="display: flex; width: 100%; height: 40%;">
+                                <div class="rect-part color3" style="width: 60%; height: 100%;">2x</div>
+                                <div class="rect-part color4" style="width: 40%; height: 100%;">6</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="example" style="font-size: 1.6em;">
+                    המלבן מתחלק ל־<span class="highlight">4 מלבנים קטנים!</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 4: החישוב -->
+        <div class="slide">
+            <h2>חישוב שטח המלבן</h2>
+            <div class="content">
+                <div class="formula">
+                    (x + 3)(x + 2)
+                </div>
+                <div class="steps">
+                    <div style="margin: 20px 0;">= x·x + x·2 + 3·x + 3·2</div>
+                    <div style="margin: 20px 0;">= x² + 2x + 3x + 6</div>
+                    <div style="margin: 20px 0;">= <span class="highlight">x² + 5x + 6</span></div>
+                </div>
+                <div style="text-align: center; margin-top: 40px;">
+                    <div style="display: inline-flex; align-items: center; gap: 30px;">
+                        <div class="grid-demo grid-2x2" style="width: 200px; height: 200px;">
+                            <div class="grid-cell color1">x²</div>
+                            <div class="grid-cell color2">3x</div>
+                            <div class="grid-cell color3">2x</div>
+                            <div class="grid-cell color4">6</div>
+                        </div>
+                        <div class="equal-sign">=</div>
+                        <div style="font-size: 2em; font-weight: bold; color: #764ba2;">
+                            x² + 5x + 6
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: הנוסחה הכללית -->
+        <div class="slide">
+            <h2>חוק הפילוג המורחב - הנוסחה הכללית</h2>
+            <div class="content">
+                <div class="formula" style="font-size: 2.5em; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    (a + b)(c + d) = ac + ad + bc + bd
+                </div>
+                <div style="margin-top: 50px; font-size: 1.8em; text-align: center; line-height: 2.5;">
+                    <p><span class="highlight">כל איבר</span> בסוגריים הראשונים</p>
+                    <p>מוכפל ב<span class="highlight">כל איבר</span> בסוגריים השניים</p>
+                </div>
+                <div style="margin-top: 40px; text-align: center;">
+                    <div style="display: inline-block; background: #f8f9fa; padding: 30px; border-radius: 15px;">
+                        <p style="font-size: 1.5em; color: #666;">סה"כ: <span class="highlight" style="font-size: 1.3em;">4 מכפלות</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: דוגמה 1 -->
+        <div class="slide">
+            <h2>דוגמה 1</h2>
+            <div class="content">
+                <div class="formula" style="font-size: 2.2em;">
+                    (x + 4)(x + 1)
+                </div>
+                <div class="steps" style="font-size: 1.8em;">
+                    <div style="margin: 25px 0;">= x·x + x·1 + 4·x + 4·1</div>
+                    <div style="margin: 25px 0;">= x² + x + 4x + 4</div>
+                    <div style="margin: 25px 0;">= <span class="highlight">x² + 5x + 4</span></div>
+                </div>
+                <div style="margin-top: 40px; text-align: center;">
+                    <div class="grid-demo grid-2x2" style="width: 280px; height: 280px; display: inline-grid;">
+                        <div class="grid-cell color1">x²</div>
+                        <div class="grid-cell color2">4x</div>
+                        <div class="grid-cell color3">x</div>
+                        <div class="grid-cell color4">4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: דוגמה 2 -->
+        <div class="slide">
+            <h2>דוגמה 2</h2>
+            <div class="content">
+                <div class="formula" style="font-size: 2.2em;">
+                    (2x + 3)(x + 5)
+                </div>
+                <div class="steps" style="font-size: 1.8em;">
+                    <div style="margin: 25px 0;">= 2x·x + 2x·5 + 3·x + 3·5</div>
+                    <div style="margin: 25px 0;">= 2x² + 10x + 3x + 15</div>
+                    <div style="margin: 25px 0;">= <span class="highlight">2x² + 13x + 15</span></div>
+                </div>
+                <div style="margin-top: 40px; text-align: center;">
+                    <div class="grid-demo grid-2x2" style="width: 300px; height: 300px; display: inline-grid;">
+                        <div class="grid-cell color1" style="font-size: 1.6em;">2x²</div>
+                        <div class="grid-cell color2" style="font-size: 1.6em;">10x</div>
+                        <div class="grid-cell color3" style="font-size: 1.6em;">3x</div>
+                        <div class="grid-cell color4" style="font-size: 1.6em;">15</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: דוגמה 3 -->
+        <div class="slide">
+            <h2>דוגמה 3 - עם חיסור</h2>
+            <div class="content">
+                <div class="formula" style="font-size: 2.2em;">
+                    (x + 4)(x - 2)
+                </div>
+                <div class="steps" style="font-size: 1.8em;">
+                    <div style="margin: 25px 0;">= x·x + x·(-2) + 4·x + 4·(-2)</div>
+                    <div style="margin: 25px 0;">= x² - 2x + 4x - 8</div>
+                    <div style="margin: 25px 0;">= <span class="highlight">x² + 2x - 8</span></div>
+                </div>
+                <div style="margin-top: 30px; background: #fff3cd; padding: 25px; border-radius: 15px; border-right: 5px solid #f39c12;">
+                    <p style="font-size: 1.5em; text-align: center;">
+                        <span class="highlight">שימו לב:</span> כשיש מינוס, נזכור לשמור על הסימן!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: תרגול -->
+        <div class="slide">
+            <h2>בואו ננסה ביחד!</h2>
+            <div class="content">
+                <div class="exercise">
+                    <div class="exercise-title">פתרו את התרגילים הבאים:</div>
+                    <div style="font-size: 1.8em; line-height: 3; text-align: center;">
+                        <p>1) (x + 5)(x + 3)</p>
+                        <p>2) (x + 2)(x - 1)</p>
+                        <p>3) (3x + 1)(x + 4)</p>
+                    </div>
+                </div>
+                <p style="font-size: 1.4em; text-align: center; margin-top: 30px; color: #666;">
+                    זכרו: כל איבר עם כל איבר = 4 מכפלות!
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 10: סיכום -->
+        <div class="slide">
+            <h2>סיכום</h2>
+            <div class="content">
+                <div style="font-size: 1.7em; line-height: 2.5; max-width: 900px;">
+                    <p>✓ חוק הפילוג המורחב עוזר לנו לפתוח סוגריים כפולים</p>
+                    <p>✓ כל איבר בסוגריים הראשונים מוכפל בכל איבר בסוגריים השניים</p>
+                    <p>✓ תמיד נקבל 4 מכפלות (בסוגריים עם 2 איברים)</p>
+                    <p>✓ אחרי הפילוג, נצמצם איברים דומים</p>
+                    <p>✓ נשמור תמיד על הסימנים (חיבור וחיסור)</p>
+                </div>
+                <div style="margin-top: 50px; text-align: center;">
+                    <div class="formula" style="font-size: 2em;">
+                        (a + b)(c + d) = ac + ad + bc + bd
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: שאלות -->
+        <div class="slide">
+            <div class="content">
+                <h1 style="font-size: 4em;">?שאלות</h1>
+                <p style="font-size: 2em; color: #666; text-align: center; margin-top: 50px;">
+                    תודה על ההקשבה!
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">← הקודם</button>
+            <span class="slide-number"><span id="currentSlide">1</span> / <span id="totalSlides">11</span></span>
+            <button id="nextBtn" onclick="changeSlide(1)">הבא →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('totalSlides').textContent = totalSlides;
+        
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+        
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                changeSlide(event.key === 'ArrowRight' ? -1 : 1);
+            }
+        });
+        
+        // Initialize
+        document.getElementById('prevBtn').disabled = true;
+    </script>
+</body>
+</html>
